@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121b2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Qwixx Würfel">
+  <meta name="description" content="Sechs lautlose Qwixx-Würfel, auch offline.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+  <title>Qwixx Würfel</title>
+</head>
+<body>
+  <main class="app">
+    <header class="header"><span class="eyebrow">WÜRFELSET</span><h1>Qwixx</h1><p>Sechs Würfel. Kein Geräusch.</p></header>
+    <section class="board" aria-label="Würfelergebnisse">
+      <div class="group-title">WEISSE WÜRFEL</div>
+      <div class="dice-row whites">
+        <div class="die-wrap"><div class="die white" id="die-white1" role="img" aria-label="Weisser Würfel 1: 1"></div><span>Weiss 1</span></div>
+        <div class="die-wrap"><div class="die white" id="die-white2" role="img" aria-label="Weisser Würfel 2: 1"></div><span>Weiss 2</span></div>
+      </div>
+      <div class="sum-card" aria-live="polite"><span>Summe Weiss</span><strong id="white-sum">2</strong></div>
+      <div class="divider"></div>
+      <div class="group-title">FARBIGE WÜRFEL</div>
+      <div class="dice-row colors">
+        <div class="die-wrap"><div class="die red" id="die-red" role="img" aria-label="Roter Würfel: 1"></div><span>Rot</span></div>
+        <div class="die-wrap"><div class="die yellow" id="die-yellow" role="img" aria-label="Gelber Würfel: 1"></div><span>Gelb</span></div>
+        <div class="die-wrap"><div class="die green" id="die-green" role="img" aria-label="Grüner Würfel: 1"></div><span>Grün</span></div>
+        <div class="die-wrap"><div class="die blue" id="die-blue" role="img" aria-label="Blauer Würfel: 1"></div><span>Blau</span></div>
+      </div>
+    </section>
+    <button id="roll" class="roll" type="button">Würfeln</button>
+    <p class="hint" id="status" role="status" aria-live="polite">Bereit für deinen ersten Wurf</p>
+  </main>
+</body>
+</html>
