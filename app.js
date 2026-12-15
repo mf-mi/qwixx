@@ -12,8 +12,8 @@ const soundButton = document.getElementById('sound-toggle');
 const soundIcon = document.getElementById('sound-icon');
 const soundLabel = document.getElementById('sound-label');
 const restartButton = document.getElementById('restart');
-let soundEnabled = true;
-const rollAudio = new Audio('./dice-roll.wav');
+let soundEnabled = false;
+const rollAudio = new Audio('./wurfelsound.mp3');
 rollAudio.preload = 'auto';
 rollAudio.volume = 1;
 function updateSound(){
