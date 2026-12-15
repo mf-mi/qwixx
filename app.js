@@ -13,23 +13,27 @@ const soundIcon = document.getElementById('sound-icon');
 const soundLabel = document.getElementById('sound-label');
 const restartButton = document.getElementById('restart');
 let soundEnabled = true;
-let audioContext;
-function updateSound(){soundButton.setAttribute('aria-pressed',String(soundEnabled));soundButton.setAttribute('aria-label',soundEnabled?'Ton ausschalten':'Ton einschalten');soundButton.title=soundEnabled?'Ton ausschalten':'Ton einschalten';soundIcon.textContent=soundEnabled?'♪':'♪̸';soundLabel.textContent=soundEnabled?'Ton an':'Ton aus'}
+const rollAudio = new Audio('./dice-roll.wav');
+rollAudio.preload = 'auto';
+rollAudio.volume = 1;
+function updateSound(){
+ soundButton.setAttribute('aria-pressed',String(soundEnabled));
+ soundButton.setAttribute('aria-label',soundEnabled?'Ton ausschalten':'Ton einschalten');
+ soundButton.title=soundEnabled?'Ton ausschalten':'Ton einschalten';
+ soundIcon.textContent=soundEnabled?'🔊':'🔇';
+ soundLabel.textContent=soundEnabled?'Ton an':'Ton aus';
+ if(!soundEnabled){rollAudio.pause();rollAudio.currentTime=0;}
+}
 soundButton.addEventListener('click',()=>{soundEnabled=!soundEnabled;updateSound()});
 updateSound();
-function playClick(at){
+function playRollSound(){
  if(!soundEnabled)return;
  try{
-  const AudioCtor=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtor)return;
-  if(!audioContext)audioContext=new AudioCtor();
-  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
-  const t=audioContext.currentTime+at;
-  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-  osc.type='triangle';osc.frequency.setValueAtTime(220+Math.random()*160,t);osc.frequency.exponentialRampToValueAtTime(100,t+.065);
-  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.12,t+.005);gain.gain.exponentialRampToValueAtTime(.0001,t+.075);
-  osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+.08);
- }catch(e){/* Audio unavailable: rolling remains usable. */}
+  rollAudio.pause();rollAudio.currentTime=0;
+  // Called directly from the user's tap, required for iPhone audio playback.
+  const promise=rollAudio.play();
+  if(promise && typeof promise.catch==='function')promise.catch(()=>{status.textContent='Ton nicht verfügbar. Bitte iPhone-Lautstärke prüfen.'});
+ }catch(e){status.textContent='Ton nicht verfügbar. Bitte iPhone-Lautstärke prüfen.';}
 }
 for(const id of ['red','yellow','green','blue']){
  const button=document.getElementById('die-'+id);
@@ -57,5 +61,22 @@ function show(id,n){const el=document.getElementById('die-'+id);el.replaceChildr
 function draw(numbers){ids.forEach((id,i)=>{if(!inactive.has(id))show(id,numbers[i])});sum.textContent=String(numbers[0]+numbers[1])}
 // Start with a valid, randomly generated roll; no network or data collection.
 draw(ids.map(value));status.textContent='Bereit zum Würfeln';
-rollButton.addEventListener('click',()=>{if(rolling)return;rolling=true;rollButton.disabled=true;status.textContent='Würfel rollen …';const dice=ids.map(id=>document.getElementById('die-'+id));dice.forEach((d,i)=>{if(!inactive.has(ids[i]))d.classList.add('rolling')});playClick(0);let steps=0;const interval=setInterval(()=>{draw(ids.map(value));playClick(0);steps++;if(steps>=5){clearInterval(interval);dice.forEach(d=>d.classList.remove('rolling'));rollButton.disabled=false;rolling=false;status.textContent='Gewürfelt';}},75)});
+rollButton.addEventListener('click',()=>{
+ if(rolling)return;
+ rolling=true;rollButton.disabled=true;restartButton.disabled=true;
+ status.textContent='Würfel rollen …';
+ playRollSound();
+ const dice=ids.map(id=>document.getElementById('die-'+id));
+ dice.forEach((d,i)=>{if(!inactive.has(ids[i]))d.classList.add('rolling')});
+ let steps=0;
+ const interval=setInterval(()=>{
+  draw(ids.map(value));steps++;
+  if(steps>=14){
+   clearInterval(interval);
+   dice.forEach(d=>d.classList.remove('rolling'));
+   rollButton.disabled=false;restartButton.disabled=false;rolling=false;
+   status.textContent='Gewürfelt';
+  }
+ },90);
+});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
